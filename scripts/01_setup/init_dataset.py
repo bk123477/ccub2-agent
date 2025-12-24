@@ -397,11 +397,17 @@ def run_initialization(data_dir: Path, country: str, status: dict, skip_images: 
         logger.info("▶ Step 5: Extracting cultural knowledge from images...")
         logger.info("This may take 1-3 hours depending on dataset size")
 
+        # Determine number of workers based on GPU count
+        import torch
+        num_gpus = torch.cuda.device_count() if torch.cuda.is_available() else 0
+        num_workers = max(1, num_gpus)
+        
         cmd = [
             sys.executable,
             str(PROJECT_ROOT / "scripts" / "02_data_processing" / "extract_cultural_knowledge.py"),
             "--data-dir", str(country_pack_dir),
-            "--output", str(data_dir / "cultural_knowledge" / f"{country}_knowledge.json")
+            "--output", str(data_dir / "cultural_knowledge" / f"{country}_knowledge.json"),
+            "--num-workers", str(num_workers)
         ]
 
         try:
@@ -500,6 +506,11 @@ Examples:
         action='store_true',
         help='Only check status, do not run initialization'
     )
+    parser.add_argument(
+        '--auto',
+        action='store_true',
+        help='Run in non-interactive mode (auto-confirm)'
+    )
 
     args = parser.parse_args()
 
@@ -533,7 +544,11 @@ Examples:
         print("  [N] No  - Use existing local CSV file (_contributions.csv)")
         print("")
 
-        choice = input("Fetch from Firebase? [Y/n]: ").strip().lower()
+        if args.auto:
+             choice = 'y'
+        else:
+             choice = input("Fetch from Firebase? [Y/n]: ").strip().lower()
+             
         use_firebase = not choice or choice in ['y', 'yes']
 
         if use_firebase:
@@ -556,13 +571,14 @@ Examples:
         print("")
 
     # Ask for confirmation
-    print("This will initialize all missing components.")
-    print("Depending on your dataset size, this may take 2-5 hours.")
-    print("")
-    confirm = input("Continue? [Y/n]: ").strip().lower()
-    if confirm and confirm not in ['y', 'yes']:
-        print("Cancelled.")
-        return
+    if not args.auto:
+        print("This will initialize all missing components.")
+        print("Depending on your dataset size, this may take 2-5 hours.")
+        print("")
+        confirm = input("Continue? [Y/n]: ").strip().lower()
+        if confirm and confirm not in ['y', 'yes']:
+            print("Cancelled.")
+            return
 
     # Run initialization
     success = run_initialization(args.data_dir, args.country, status, args.skip_images, use_firebase)

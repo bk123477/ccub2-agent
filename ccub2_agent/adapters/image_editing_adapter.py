@@ -128,10 +128,10 @@ class QwenImageEditor(BaseImageEditor):
             torch_dtype=dtype,
         )
 
-        # Enable SEQUENTIAL CPU offload for maximum memory efficiency
+        # Load directly to GPU (faster but uses more memory)
         if self.device == "cuda":
-            logger.info("Enabling SEQUENTIAL CPU offload for maximum memory efficiency...")
-            self.pipe.enable_sequential_cpu_offload()
+            logger.info("Loading model directly to GPU (no CPU offload)...")
+            self.pipe = self.pipe.to(self.device)
         else:
             self.pipe = self.pipe.to(self.device)
 

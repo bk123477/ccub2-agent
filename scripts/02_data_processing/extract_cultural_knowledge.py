@@ -463,7 +463,20 @@ def process_worker(args_tuple):
         item_id = item['id']
 
         # Get image path
-        image_path = data_dir / item['image_path']
+        if 'image_path' in item:
+            image_path = data_dir / item['image_path']
+        else:
+            # Fallback path construction
+            category = item.get('category', 'general')
+            image_path = data_dir / 'images' / category / f"{item['id']}.jpg"
+            
+            # Check other extensions if jpg doesn't exist
+            if not image_path.exists():
+                for ext in ['.jpeg', '.png', '.webp']:
+                    alt_path = image_path.with_suffix(ext)
+                    if alt_path.exists():
+                        image_path = alt_path
+                        break
         if not image_path.exists():
             logger.warning(f"Worker {worker_id}: Image not found: {image_path}")
             continue
@@ -673,7 +686,20 @@ def main():
             continue
 
         # Get image path
-        image_path = args.data_dir / item['image_path']
+        if 'image_path' in item:
+            image_path = args.data_dir / item['image_path']
+        else:
+            # Fallback path construction
+            category = item.get('category', 'general')
+            image_path = args.data_dir / 'images' / category / f"{item['id']}.jpg"
+
+            # Check other extensions if jpg doesn't exist
+            if not image_path.exists():
+                for ext in ['.jpeg', '.png', '.webp']:
+                    alt_path = image_path.with_suffix(ext)
+                    if alt_path.exists():
+                        image_path = alt_path
+                        break
         if not image_path.exists():
             logger.warning(f"Image not found: {image_path}")
             continue

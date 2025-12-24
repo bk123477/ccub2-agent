@@ -654,9 +654,9 @@ def check_initialization(country: str, data_dir: Path, interactive: bool = True)
             import subprocess
             cmd = [
                 sys.executable,
-                str(PROJECT_ROOT / "scripts" / "init_dataset.py"),
+                str(PROJECT_ROOT / "scripts" / "01_setup" / "init_dataset.py"),
                 "--country", country,
-                "--data-dir", str(data_dir)
+                "--data-dir", str(PROJECT_ROOT / "data")
             ]
 
             try:
@@ -676,14 +676,14 @@ def check_initialization(country: str, data_dir: Path, interactive: bool = True)
         else:
             print("")
             print("You can initialize manually later by running:")
-            print(f"  python scripts/init_dataset.py --country {country}")
+            print(f"  python scripts/01_setup/init_dataset.py --country {country}")
             print("")
             return False
     else:
         # Non-interactive mode: just show instruction
         print("Please run the initialization script first:")
         print("")
-        print(f"  python scripts/init_dataset.py --country {country}")
+        print(f"  python scripts/01_setup/init_dataset.py --country {country}")
         print("")
         print("="*80)
         print("")
